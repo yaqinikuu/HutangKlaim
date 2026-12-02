@@ -161,8 +161,7 @@ hr{ border-color: rgba(255,255,255,.7); }
 """
 st.markdown(GLASS_CSS, unsafe_allow_html=True)
 st.markdown(
-    '<div class="hero"><h1>🧹 Cleaning KK Movement Utang Klaim</h1>'
-    "<p>Pasangan saldo (nomor rekening + nilai absolut) • dicocokkan dengan file acuan Beban Klaim</p></div>",
+    '<div class="hero"><h1>Cleaning Movement Hutang Klaim</h1>',
     unsafe_allow_html=True,
 )
 
@@ -206,7 +205,7 @@ def _cek(mb, ab, sheet):
 with st.container(border=True, key="card_upload"):
     c1, c2 = st.columns(2)
     with c1:
-        f_mov = st.file_uploader("1. File KK Movement (.xlsx)", type=["xlsx"])
+        f_mov = st.file_uploader("1. File Movement Hutang Klaim (.xlsx)", type=["xlsx"])
     with c2:
         f_acu = st.file_uploader("2. File Acuan Utang Klaim & Beban Klaim (.xlsx)", type=["xlsx"])
 
@@ -221,8 +220,7 @@ blok = False  # True = ada masalah yang harus dibereskan sebelum boleh proses
 
 # ====================================================== 2. FILTER (SIDEBAR)
 with st.sidebar:
-    st.markdown("## 🎛️ Filter")
-    st.caption("Kosong sampai file movement di-upload, lalu terisi otomatis dari header.")
+    st.markdown("🎛️ Filter")
 
     # --- sheet
     names, has, dflt_sheet = [], {}, None
@@ -265,16 +263,16 @@ with st.sidebar:
         return out
 
     # --- Opsi 1
-    st.markdown("**📅 Opsi 1 — Tanggal Persetujuan Klaim**")
+    st.markdown("**Pilih Tanggal Persetujuan Klaim**")
     pilih = pick("", dflt, "sel")
     if have and all(v is not None for v in pilih.values()):
         st.caption(f"Contoh baris 1: {contoh(pilih, smp)}")
 
     # --- Opsi 2
-    st.markdown("**🔁 Opsi 2 — Tanggal pembanding**")
+    st.markdown("**Pilih Tanggal Pengajuan Klaim**")
     pakai2 = st.checkbox("Cek tertukar: kalau Opsi 1 < Opsi 2, tanggal dibalik",
                          value=bool(dflt2) if have else False, disabled=not have, key=f"pakai2_{fid}_{sheet}")
-    pilih2 = pick(" (pembanding)", dflt2, "sel2", enabled=pakai2)
+    pilih2 = pick("", dflt2, "sel2", enabled=pakai2)
     if have and pakai2 and all(v is not None for v in pilih2.values()):
         st.caption(f"Contoh baris 1: {contoh(pilih2, smp)}")
 
@@ -299,7 +297,7 @@ with st.sidebar:
                     banding_date = pilih2
 
     # --- toleransi acuan
-    st.markdown("**⚖️ Toleransi vs acuan**")
+    st.markdown("**Toleransi**")
     toleransi = st.number_input(
         "Batas selisih (Rp)", min_value=0.0, value=100.0, step=10.0, key="toleransi",
         help="Selisih sum movement vs acuan yang masih dianggap cocok (≤ nilai ini).")
@@ -307,7 +305,7 @@ with st.sidebar:
 # ====================================================== 3. PENGECEKAN OTOMATIS VS ACUAN
 cek_ok = False
 with st.container(border=True, key="card_cek"):
-    st.subheader("Pengecekan awal vs acuan")
+    st.subheader("Movement Hutang Klaim vs acuan")
     if not f_mov or not f_acu:
         st.info("Upload file movement dan file acuan untuk menjalankan pengecekan awal.")
     elif blok or not sheet:
